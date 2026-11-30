@@ -24,7 +24,7 @@ const RULES = [
     '```', '',
     'Das ist nur eine Sitzungs-Grundlage. Für dauerhaftes Geld brauchst du zusätzlich DataStore-Speichern und Laden mit Fehlerbehandlung.'
   ].join('\n') },
-  { id: 'datastore', test: /datastore|daten speichern|speichern und laden|fortschritt speichern/i, answer: () => [
+  { id: 'datastore', test: /datastore|daten speichern|speicher(?:n|e|t)?|speichern und laden|fortschritt speichern/i, answer: () => [
     '**DataStore – sichere Grundregeln**', '',
     '1. Nur ein normales **Script** in `ServerScriptService` darf Spielerdaten speichern.',
     '2. Verwende `DataStoreService:GetDataStore()`.',
