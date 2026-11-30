@@ -40,4 +40,4 @@ Kein OpenAI-, Ollama- oder sonstiger Modellschlüssel erforderlich.
 Die KI verarbeitet Nachrichten ausschließlich im eigenen Node-Prozess. Chatverlauf und gespeicherte Projekte liegen in localStorage des jeweiligen Browsers. Es gibt noch keine Benutzerkonten oder geräteübergreifende Synchronisierung.
 
 ## Tests
-Mit `npm test` werden automatische Tests für Begrüßungen, Themen-Erkennung, Antwortinhalte, ungültige Eingaben und unbekannte Themen ausgeführt.
+Mit `npm test` werden 31 automatische Tests für Begrüßungen, Themen-Erkennung, Antwortinhalte, ungültige Eingaben und unbekannte Themen ausgeführt. GitHub Actions wiederholt die komplette Testsuite bei jedem Push 20-mal (620 Einzelprüfungen) und prüft zusätzlich die JavaScript-Syntax.
