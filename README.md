@@ -11,8 +11,10 @@ Eine deutschsprachige Roblox-/Luau-Entwicklungsumgebung mit Chat, Projektablage 
 - Ollama-Anbindung über die native Ollama-Chat-API (`/api/chat`).
 - Rate-Limit, Request-Größenlimit, Helmet-Sicherheitsheader und Timeout.
 
-## So funktioniert die eigene KI
-Ollama führt ein Open-Source-Sprachmodell auf deinem eigenen PC oder einem eigenen Server aus. Der D2-Server sendet die Chat-Anfrage an Ollama. Ein OpenAI-Konto und ein OpenAI-API-Key sind nicht nötig.
+## Deine eigene D2-KI
+Im Repository liegt eine eigene Modell-Definition (`Modelfile`). Damit wird aus dem Open-Source-Basismodell ein separat benanntes und auf D2/Roblox spezialisiertes Modell `d2-roblox-ai` erstellt. Die Definition enthält Identität, Arbeitsregeln und Roblox-/Luau-Schwerpunkte. `D2_KNOWLEDGE.md` ist die ergänzbare Projekt-Wissensbasis.
+
+Das ist ein angepasstes Modell auf Basis eines vorhandenen Open-Source-Modells, kein von Grund auf neu trainiertes Foundation Model. Es wird lokal über Ollama ausgeführt. Ein OpenAI-Konto und ein OpenAI-API-Key sind nicht nötig.
 
 Die Qualität und Geschwindigkeit hängen vom gewählten Modell und der Hardware ab. Modell-Downloads benötigen Speicherplatz; große Modelle brauchen viel RAM/VRAM. Unbegrenzte kostenlose Nutzung oder beliebig hohe Geschwindigkeit kann nicht garantiert werden.
 
@@ -24,6 +26,7 @@ Voraussetzung: Node.js 20 oder neuer und Ollama.
 
 ```bash
 ollama pull qwen2.5-coder:7b
+ollama create d2-roblox-ai -f Modelfile
 ```
 
 3. Im Repository:
@@ -36,11 +39,11 @@ npm start
 
 4. In `.env` prüfen:
    - `OLLAMA_URL=http://127.0.0.1:11434`
-   - `OLLAMA_MODEL=qwen2.5-coder:7b`
+   - `OLLAMA_MODEL=d2-roblox-ai`
 
 5. http://localhost:3000 öffnen.
 
-Ollama muss laufen, während du die KI verwendest. Du kannst mit `ollama list` die installierten Modelle anzeigen.
+Ollama muss laufen, während du die KI verwendest. Du kannst mit `ollama list` die installierten Modelle anzeigen. Das eigene D2-Modell lässt sich nach Änderungen am `Modelfile` mit `ollama create d2-roblox-ai -f Modelfile` neu erstellen.
 
 ## Railway / Web-Veröffentlichung
 Railway kann die D2-Webanwendung hosten, aber `127.0.0.1` auf Railway ist der Railway-Container und nicht dein Heim-PC. Wenn Ollama auf deinem eigenen PC läuft, kann ein Railway-Service es nicht automatisch erreichen.
