@@ -1,49 +1,59 @@
 # D2 Roblox AI
 
-Eine deutschsprachige Roblox-/Luau-Entwicklungsumgebung mit Chat, Projektablage und eigenem KI-Backend.
+Eine deutschsprachige Roblox-/Luau-Entwicklungsumgebung mit Chat, Projektablage und eigener lokaler Open-Source-KI über **Ollama**. Es wird keine OpenAI-API verwendet.
 
-## Enthaltene Funktionen
+## Funktionen
 - KI-Chat für Roblox Luau: Erstellen, erklären, verbessern und debuggen.
 - Roblox-spezialisierter Systemprompt mit Fokus auf sichere Client-/Server-Architektur.
 - Chatverlauf und Script-Projekte lokal im Browser speichern.
 - Script-Projekte kopieren, löschen und verwalten.
 - Backend-Statusanzeige und optionaler App-Zugangstoken.
-- Responsive Oberfläche für Desktop, Tablet und Smartphone.
-- Serverseitiger Aufruf eines OpenAI-kompatiblen KI-Anbieters; API-Key wird nicht an den Browser ausgeliefert.
+- Ollama-Anbindung über die native Ollama-Chat-API (`/api/chat`).
 - Rate-Limit, Request-Größenlimit, Helmet-Sicherheitsheader und Timeout.
 
-## Wichtig: echte KI benötigt einen Anbieter
-Die Oberfläche ist kein eigenes trainiertes Sprachmodell. Der Server verbindet sich mit einem OpenAI-kompatiblen Modell-Endpunkt. Dafür werden ein API-Key und ein Modell benötigt. Anbieter können Kosten, Kontingente und Rate-Limits haben. Unbegrenzte kostenlose Nutzung wird nicht versprochen.
+## So funktioniert die eigene KI
+Ollama führt ein Open-Source-Sprachmodell auf deinem eigenen PC oder einem eigenen Server aus. Der D2-Server sendet die Chat-Anfrage an Ollama. Ein OpenAI-Konto und ein OpenAI-API-Key sind nicht nötig.
+
+Die Qualität und Geschwindigkeit hängen vom gewählten Modell und der Hardware ab. Modell-Downloads benötigen Speicherplatz; große Modelle brauchen viel RAM/VRAM. Unbegrenzte kostenlose Nutzung oder beliebig hohe Geschwindigkeit kann nicht garantiert werden.
 
 ## Lokal starten
-Voraussetzung: Node.js 20 oder neuer.
+Voraussetzung: Node.js 20 oder neuer und Ollama.
+
+1. Ollama von https://ollama.com herunterladen und installieren.
+2. Ein Code-Modell herunterladen, zum Beispiel:
+
+```bash
+ollama pull qwen2.5-coder:7b
+```
+
+3. Im Repository:
 
 ```bash
 npm install
 cp .env.example .env
-# .env mit den eigenen KI-Anbieterdaten ausfüllen
 npm start
 ```
 
-Danach http://localhost:3000 öffnen. Die statische HTML-Datei allein (z. B. per Doppelklick oder GitHub Pages) startet keinen Backend-Server und kann daher keine echte KI ausführen.
+4. In `.env` prüfen:
+   - `OLLAMA_URL=http://127.0.0.1:11434`
+   - `OLLAMA_MODEL=qwen2.5-coder:7b`
 
-## Railway bereitstellen
-1. In Railway ein neues Projekt erstellen und dieses GitHub-Repository als Service verbinden.
-2. Railway verwendet automatisch `npm start`; die App bindet an `0.0.0.0` und den Railway-Port.
-3. Unter Service → Variables folgende Variablen setzen:
+5. http://localhost:3000 öffnen.
 
+Ollama muss laufen, während du die KI verwendest. Du kannst mit `ollama list` die installierten Modelle anzeigen.
+
+## Railway / Web-Veröffentlichung
+Railway kann die D2-Webanwendung hosten, aber `127.0.0.1` auf Railway ist der Railway-Container und nicht dein Heim-PC. Wenn Ollama auf deinem eigenen PC läuft, kann ein Railway-Service es nicht automatisch erreichen.
+
+Für eine öffentliche Website brauchst du daher einen dauerhaft laufenden Ollama-Server auf einem eigenen Rechner/Server mit sicher erreichbarer Netzwerkverbindung. Ollama nicht ungeschützt ins öffentliche Internet stellen. Nutze ein privates VPN/Netzwerk oder einen abgesicherten Tunnel. Ein normaler Railway-Container stellt nicht automatisch eine GPU für große KI-Modelle bereit.
+
+Railway-Variablen:
 | Variable | Beschreibung |
 |---|---|
-| `AI_BASE_URL` | Basis-URL des OpenAI-kompatiblen API-Endpunkts, z. B. `https://api.openai.com/v1` |
-| `AI_API_KEY` | Privater API-Schlüssel des KI-Anbieters |
-| `AI_MODEL` | Exakte Modellkennung des Anbieters |
-| `APP_ACCESS_TOKEN` | Optionales gemeinsames Zugangstoken für die App |
+| `OLLAMA_URL` | Erreichbare Basisadresse deines Ollama-Servers, z. B. `http://127.0.0.1:11434` nur wenn Ollama im selben Host/Netzwerk erreichbar ist |
+| `OLLAMA_MODEL` | Exakte Modellkennung, die auf Ollama bereits installiert ist |
+| `APP_ACCESS_TOKEN` | Optionales gemeinsames Zugangstoken für die Website |
 | `MAX_MESSAGE_CHARS` | Optional, Standard `20000` |
-
-4. Deploy abwarten und die von Railway erzeugte HTTPS-Domain öffnen.
-5. Die Oberfläche prüft `/api/status`. Bei aktiviertem `APP_ACCESS_TOKEN` muss der gleiche Token in den Website-Einstellungen eingetragen werden.
-
-`AI_BASE_URL` ist die Basis-URL ohne `/chat/completions`. Der Server hängt diesen Pfad selbst an. Der Anbieter muss das OpenAI-Chat-Completions-Format unterstützen.
 
 ## API
 - `GET /api/status`: Status ohne Geheimnisse.
@@ -51,13 +61,12 @@ Danach http://localhost:3000 öffnen. Die statische HTML-Datei allein (z. B. per
 - Optionaler Schutz: Wenn `APP_ACCESS_TOKEN` gesetzt ist, muss der Request `Authorization: Bearer <token>` enthalten.
 
 ## GitHub Pages
-GitHub Pages kann nur die statische Oberfläche ausliefern. Für echte KI-Aufrufe muss die Oberfläche über den Railway-Service mit Backend geöffnet werden. Pages-Einrichtung: Repository → Settings → Pages → Deploy from a branch → main → /(root).
+GitHub Pages kann nur die statische Oberfläche ausliefern. Für echte KI-Aufrufe muss die Anwendung über den Node-Server geöffnet werden, der Ollama erreichen kann.
 
 ## Speicherung und Datenschutz
-Chats und Projekte liegen derzeit im localStorage des jeweiligen Browsers. Es gibt noch keine Benutzerkonten und keine geräteübergreifende Cloud-Synchronisierung. Wer Browserdaten löscht, kann diese lokalen Daten verlieren. Nachrichten werden an den in Railway konfigurierten KI-Anbieter übertragen. Teile keine Passwörter, privaten Schlüssel oder vertraulichen Daten im Chat.
+Chats und Projekte liegen derzeit im localStorage des jeweiligen Browsers. Es gibt noch keine Benutzerkonten und keine geräteübergreifende Cloud-Synchronisierung. Nachrichten werden an deinen konfigurierten Ollama-Server gesendet. Teile keine Passwörter oder privaten Schlüssel im Chat.
 
 ## Sicherheitshinweise
-- Niemals `AI_API_KEY` in HTML, JavaScript, GitHub-Dateien oder Screenshots eintragen.
-- `APP_ACCESS_TOKEN` schützt den KI-Endpunkt vor beliebigen Aufrufen, ist aber ein gemeinsamer App-Schlüssel und kein persönliches Benutzerkonto.
-- Rate-Limits und Anbieterlimits bleiben aktiv. Bei öffentlichem Betrieb Kosten und Nutzungsvolumen überwachen.
+- Ollama nicht ohne Schutz öffentlich ins Internet freigeben.
+- Wenn die Website öffentlich erreichbar ist, setze `APP_ACCESS_TOKEN` und beschränke den Zugriff zusätzlich auf vertrauenswürdige Nutzer.
 - Generierten Code vor dem Einsatz in Roblox Studio prüfen und testen.
