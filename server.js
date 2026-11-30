@@ -7,9 +7,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const BASE_URL = (process.env.AI_BASE_URL || '').replace(/\/$/, '');
-const API_KEY = process.env.AI_API_KEY || '';
-const MODEL = process.env.AI_MODEL || '';
+const OLLAMA_URL = (process.env.OLLAMA_URL || 'http://127.0.0.1:11434').replace(/\/$/, '');
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || '';
 const ACCESS_TOKEN = process.env.APP_ACCESS_TOKEN || '';
 const MAX_MESSAGE = Number(process.env.MAX_MESSAGE_CHARS || 20000);
 
@@ -27,17 +26,18 @@ function authorize(req, res, next) {
 
 app.get('/api/status', (req, res) => res.json({
   ok: true,
-  aiConfigured: Boolean(BASE_URL && API_KEY && MODEL),
-  model: MODEL || null,
+  aiConfigured: Boolean(OLLAMA_URL && OLLAMA_MODEL),
+  provider: 'Ollama (Open Source)',
+  model: OLLAMA_MODEL || null,
   accessRequired: Boolean(ACCESS_TOKEN),
-  message: BASE_URL && API_KEY && MODEL ? 'KI-Backend bereit' : 'KI-Anbieter noch nicht vollständig konfiguriert'
+  message: OLLAMA_MODEL ? 'Ollama-Modell konfiguriert' : 'Ollama-Modell fehlt: OLLAMA_MODEL setzen'
 }));
 
 app.post('/api/chat', authorize, async (req, res) => {
   const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
   if (!message) return res.status(400).json({ error: 'Bitte eine Nachricht eingeben.' });
   if (message.length > MAX_MESSAGE) return res.status(413).json({ error: 'Nachricht ist zu lang.' });
-  if (!BASE_URL || !API_KEY || !MODEL) return res.status(503).json({ error: 'Die eigene KI ist noch nicht eingerichtet. Hinterlege AI_BASE_URL, AI_API_KEY und AI_MODEL in Railway.' });
+  if (!OLLAMA_MODEL) return res.status(503).json({ error: 'Bitte OLLAMA_MODEL in der Server-Konfiguration setzen, zum Beispiel qwen2.5-coder:7b.' });
 
   const history = Array.isArray(req.body.history) ? req.body.history.slice(-16) : [];
   const messages = [{
@@ -51,28 +51,29 @@ app.post('/api/chat', authorize, async (req, res) => {
   if (messages[messages.length - 1]?.role !== 'user' || messages[messages.length - 1]?.content !== message) messages.push({ role: 'user', content: message });
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 90_000);
+  const timeout = setTimeout(() => controller.abort(), 180_000);
   try {
-    const response = await fetch(`${BASE_URL}/chat/completions`, {
+    const response = await fetch(`${OLLAMA_URL}/api/chat`, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, messages, temperature: 0.25 }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: OLLAMA_MODEL, messages, stream: false, options: { temperature: 0.25 } }),
       signal: controller.signal
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      console.error('AI provider error:', response.status, data?.error?.message || data?.message || 'unknown');
-      return res.status(502).json({ error: 'Der KI-Anbieter hat die Anfrage abgelehnt. Prüfe Modell, API-Key und Guthaben.' });
+      console.error('Ollama error:', response.status, data?.error || 'unknown');
+      const detail = typeof data?.error === 'string' ? data.error : 'Ollama ist nicht erreichbar.';
+      return res.status(502).json({ error: detail.includes('model') ? 'Das Modell wurde nicht gefunden. Lade es zuerst mit ollama pull herunter.' : 'Ollama antwortet nicht. Prüfe Serveradresse und Ollama-Status.' });
     }
-    const reply = data?.choices?.[0]?.message?.content;
-    if (typeof reply !== 'string' || !reply.trim()) return res.status(502).json({ error: 'Das KI-Modell hat keine Textantwort geliefert.' });
+    const reply = data?.message?.content;
+    if (typeof reply !== 'string' || !reply.trim()) return res.status(502).json({ error: 'Das Ollama-Modell hat keine Textantwort geliefert.' });
     res.json({ reply });
   } catch (error) {
-    console.error('AI request failed:', error.name, error.message);
-    res.status(error.name === 'AbortError' ? 504 : 502).json({ error: error.name === 'AbortError' ? 'Zeitüberschreitung beim KI-Anbieter.' : 'KI-Anbieter ist nicht erreichbar.' });
+    console.error('Ollama request failed:', error.name, error.message);
+    res.status(error.name === 'AbortError' ? 504 : 502).json({ error: error.name === 'AbortError' ? 'Ollama braucht zu lange für die Antwort.' : 'Ollama ist nicht erreichbar. Starte Ollama und prüfe OLLAMA_URL.' });
   } finally { clearTimeout(timeout); }
 });
 
 app.use(express.static(__dirname));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-app.listen(PORT, '0.0.0.0', () => console.log(`D2 Roblox AI listening on ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`D2 Roblox AI listening on ${PORT}; provider=Ollama; model=${OLLAMA_MODEL || 'not configured'}`));
