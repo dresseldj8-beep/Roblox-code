@@ -1,16 +1,15 @@
 {
   "name": "d2-roblox-ai",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "D2 Roblox AI - custom local Roblox/Luau model powered by Ollama",
+  "description": "D2 Roblox AI - standalone local rule-based Roblox/Luau assistant without external AI models",
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test"
   },
-  "engines": {
-    "node": ">=20"
-  },
+  "engines": { "node": ">=20" },
   "dependencies": {
     "express": "^4.21.2",
     "helmet": "^8.0.0",
