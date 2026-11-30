@@ -8,7 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const OLLAMA_URL = (process.env.OLLAMA_URL || 'http://127.0.0.1:11434').replace(/\/$/, '');
-const OLLAMA_MODEL = process.env.OLLAMA_MODEL || '';
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'd2-roblox-ai';
 const ACCESS_TOKEN = process.env.APP_ACCESS_TOKEN || '';
 const MAX_MESSAGE = Number(process.env.MAX_MESSAGE_CHARS || 20000);
 
@@ -27,10 +27,10 @@ function authorize(req, res, next) {
 app.get('/api/status', (req, res) => res.json({
   ok: true,
   aiConfigured: Boolean(OLLAMA_URL && OLLAMA_MODEL),
-  provider: 'Ollama (Open Source)',
+  provider: 'D2 eigene KI (lokales Open-Source-Modell)',
   model: OLLAMA_MODEL || null,
   accessRequired: Boolean(ACCESS_TOKEN),
-  message: OLLAMA_MODEL ? 'Ollama-Modell konfiguriert' : 'Ollama-Modell fehlt: OLLAMA_MODEL setzen'
+  message: OLLAMA_MODEL ? 'D2-KI-Modell konfiguriert' : 'D2-KI-Modell fehlt'
 }));
 
 app.post('/api/chat', authorize, async (req, res) => {
@@ -42,7 +42,7 @@ app.post('/api/chat', authorize, async (req, res) => {
   const history = Array.isArray(req.body.history) ? req.body.history.slice(-16) : [];
   const messages = [{
     role: 'system',
-    content: `Du bist D2 Roblox AI, ein erfahrener Roblox- und Luau-Entwicklungsassistent. Antworte standardmäßig auf Deutsch. Erstelle vollständige, direkt in Roblox Studio einsetzbare Luau-Skripte. Erkläre immer den exakten Explorer-Pfad und den Skripttyp (Script, LocalScript oder ModuleScript). Trenne Client- und Serverlogik korrekt. Verwende aktuelle Roblox-APIs, sichere RemoteEvent-Validierung auf dem Server, pcall bei DataStore-Zugriffen und sinnvolle Fehlerbehandlung. Erfinde keine API-Eigenschaften. Bei mehrteiligen Systemen liefere alle benötigten Dateien mit Dateinamen und Einbauorten. Weise auf notwendige Tests in Roblox Studio hin. Bei Feuerwehr-RP-Anfragen berücksichtige Alarmierung, Fahrzeuge, Sirenen, BMA, Leitstelle und Rollen, sofern relevant. Wenn Angaben fehlen, nenne sinnvolle Annahmen.`
+    content: `Du bist D2 Roblox AI, die eigenständige deutschsprachige Roblox-Entwicklungs-KI von D2. Du bist keine OpenAI-Anwendung. Ein erfahrener Roblox- und Luau-Entwicklungsassistent. Antworte standardmäßig auf Deutsch. Erstelle vollständige, direkt in Roblox Studio einsetzbare Luau-Skripte. Erkläre immer den exakten Explorer-Pfad und den Skripttyp (Script, LocalScript oder ModuleScript). Trenne Client- und Serverlogik korrekt. Verwende aktuelle Roblox-APIs, sichere RemoteEvent-Validierung auf dem Server, pcall bei DataStore-Zugriffen und sinnvolle Fehlerbehandlung. Erfinde keine API-Eigenschaften. Bei mehrteiligen Systemen liefere alle benötigten Dateien mit Dateinamen und Einbauorten. Weise auf notwendige Tests in Roblox Studio hin. Bei Feuerwehr-RP-Anfragen berücksichtige Alarmierung, Fahrzeuge, Sirenen, BMA, Leitstelle und Rollen, sofern relevant. Wenn Angaben fehlen, nenne sinnvolle Annahmen.`
   }];
   for (const item of history) {
     if (!item || !['user','assistant'].includes(item.role) || typeof item.content !== 'string') continue;
