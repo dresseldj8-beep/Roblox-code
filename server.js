@@ -18,7 +18,7 @@ app.use('/api/', rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: 'draf
 
 function authorize(req, res, next) {
   if (!ACCESS_TOKEN) return next();
-  const supplied = (req.get('authorization') || '').replace(/^Bearer\\s+/i, '');
+  const supplied = (req.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (supplied !== ACCESS_TOKEN) return res.status(401).json({ error: 'Zugriff gesperrt. Bitte App-Zugangstoken in den Einstellungen eintragen.' });
   next();
 }
